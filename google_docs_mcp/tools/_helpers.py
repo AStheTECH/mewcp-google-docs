@@ -188,3 +188,50 @@ def style_with_fields(values: dict[str, Any]) -> tuple[dict[str, Any], str]:
 def first_reply(resp: dict[str, Any], key: str) -> dict[str, Any]:
     replies = resp.get("replies") or [{}]
     return (replies[0] or {}).get(key) or {}
+
+
+# --- shared param / description text ---
+
+DOC_ID_DESC = "The ID of the document to update. Same as the Drive file ID."
+START_INDEX_DESC = (
+    "Zero-based start index of the range, in UTF-16 code units, relative to the segment "
+    "(from get_document_text or get_document)."
+)
+END_INDEX_DESC = "Zero-based end index of the range, exclusive, in UTF-16 code units."
+INDEX_DESC = (
+    "Zero-based insertion index, in UTF-16 code units, relative to the segment (from get_document_text "
+    "or get_document). Set exactly one of `index` / `at_end`."
+)
+RANGE_TAB_DESC = (
+    "ID of the tab that contains the range. Omit to use the first tab; in a single-tab document a "
+    "provided ID must match that tab."
+)
+LOCATION_TAB_DESC = (
+    "ID of the tab the location is in. Omit to use the first tab; in a single-tab document a "
+    "provided ID must match that tab."
+)
+RANGE_SEGMENT_DESC = "ID of the header, footer or footnote that contains the range. Omit for the document body."
+LOCATION_SEGMENT_DESC = "ID of the header, footer or footnote the location is in. Omit for the document body."
+WRITE_MODE_DESC = (
+    "EDIT applies the change as a normal edit; SUGGEST applies it as a suggestion and returns its ID in "
+    "`suggestionResponses[].createdSuggestionIds`. Defaults to EDIT."
+)
+REQUIRED_REVISION_DESC = (
+    "Revision ID (from get_document or get_document_text) the document must still be at; if it changed "
+    "since, the edit fails with 400 instead of landing on changed content. Omit to skip the check."
+)
+TABLE_START_DESC = "Start index of the table (`tables[].startIndex` from get_document_text, or from get_document)."
+ROW_INDEX_DESC = "Zero-based row index; the second row is 1."
+COLUMN_INDEX_DESC = "Zero-based column index; the second column is 1."
+HEX_COLOR_HINT = "Hex color `#RRGGBB`, converted to RGB values from 0.0 to 1.0."
+
+UPDATE_NOTE = (
+    "The prior state is not in the response but stays recoverable from the document's version history. "
+    "Pass required_revision_id (from get_document or get_document_text) to make the edit fail instead of "
+    "landing on changed content."
+)
+DESTRUCTIVE_CONFIRM = (
+    "NEVER call this tool autonomously or as part of an automated flow. "
+    "You MUST stop, tell the user exactly {what} and that it cannot be undone through this server, "
+    "and wait for their explicit written confirmation before proceeding."
+)
