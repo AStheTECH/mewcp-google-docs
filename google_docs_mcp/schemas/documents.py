@@ -117,12 +117,24 @@ class TextParagraphData(BaseModel):
         return data
 
 
+class TextMergedCellData(BaseModel):
+    rowIndex: int = Field(description="Zero-based row of the merged cell's head (upper-left) cell.")
+    columnIndex: int = Field(description="Zero-based column of the merged cell's head (upper-left) cell.")
+    rowSpan: int
+    columnSpan: int
+
+
 class TextTableData(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     startIndex: int = Field(description="Pass as `table_start_index` to the table tools.")
     rows: int
     columns: int
+    mergedCells: list[TextMergedCellData] = Field(
+        default=[],
+        description="Merged cells, by head cell and span. The other cells a merge covers still appear in "
+        "`paragraphs` as empty cells; write into the head cell.",
+    )
 
 
 class TextHeaderData(BaseModel):
@@ -168,26 +180,21 @@ class GetDocumentTextResult(ToolResult):
 
 # --- create_document ---
 
-class CreatedTabPropertiesData(BaseModel):
-    model_config = ConfigDict(extra="allow")
-
-    tabId: str | None = None
-    title: str | None = None
-
-
 class CreatedTabData(BaseModel):
-    model_config = ConfigDict(extra="allow")
-
-    tabProperties: CreatedTabPropertiesData | None = None
+    tabId: str | None = Field(default=None, description="Pass as `tab_id` on the edit tools.")
+    title: str | None = None
+    index: int | None = None
 
 
 class CreateDocumentData(BaseModel):
-    model_config = ConfigDict(extra="allow")
-
     documentId: str = Field(description="Pass as `document_id` to the edit tools.")
     title: str | None = None
-    revisionId: str | None = None
-    tabs: list[CreatedTabData] = []
+    revisionId: str | None = Field(
+        default=None, description="Pass as `required_revision_id` on the first edit.",
+    )
+    tabs: list[CreatedTabData] = Field(
+        default=[], description="The new document's tabs; a new document has one tab with an empty body.",
+    )
 
 
 class CreateDocumentResult(ToolResult):
@@ -204,7 +211,11 @@ class BatchUpdateDocumentData(BaseModel):
         default=[], description="One reply per request, in request order; some request types reply with `{}`.",
     )
     writeControl: WriteControlData | None = None
-    suggestionResponses: list[SuggestionResponseData] | None = None
+    suggestionResponses: list[SuggestionResponseData] | None = Field(
+        default=None,
+        description="One entry per request, in request order; null when no request created, accepted or "
+        "rejected a suggestion.",
+    )
     commentUpdateState: str | None = Field(default=None, description=COMMENT_UPDATE_STATE_DESC)
 
 

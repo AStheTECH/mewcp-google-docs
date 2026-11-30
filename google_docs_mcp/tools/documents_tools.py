@@ -79,13 +79,22 @@ def _walk_content(
         elif "table" in el:
             table = el["table"]
             start = el.get("startIndex", 0)
-            tables.append({
+            entry = {
                 "startIndex": start,
                 "rows": table.get("rows", 0),
                 "columns": table.get("columns", 0),
-            })
+                "mergedCells": [],
+            }
+            tables.append(entry)
             for r, row in enumerate(table.get("tableRows") or []):
                 for c, table_cell in enumerate(row.get("tableCells") or []):
+                    cell_style = table_cell.get("tableCellStyle") or {}
+                    row_span = cell_style.get("rowSpan", 1)
+                    column_span = cell_style.get("columnSpan", 1)
+                    if row_span > 1 or column_span > 1:
+                        entry["mergedCells"].append({
+                            "rowIndex": r, "columnIndex": c, "rowSpan": row_span, "columnSpan": column_span,
+                        })
                     _walk_content(table_cell.get("content") or [], paragraphs, tables, (start, r, c))
 
 
@@ -193,11 +202,12 @@ def register_documents_tools(mcp: FastMCP) -> None:
             "Returns a compact text rendering of a Google Docs document for locating edit positions, instead of the "
             "full structural JSON: per tab (child tabs listed right after their parent), every paragraph's text with "
             "its UTF-16 startIndex/endIndex, named style, list ID and, inside tables, the table start index and "
-            "row/column; plus each table's start index and size, and header/footer text with their IDs. Non-text "
-            "elements (images, page breaks, smart chips) appear as U+FFFC characters so startIndex plus the offset "
-            "in `text` is the document index. Also returns revisionId to pass as required_revision_id on edits. "
-            "Indexes differ between suggestion view modes, so read in the mode the edits will target. The document "
-            "ID is the Drive file ID; the Docs API has no list or search, so find IDs with Drive tools."
+            "row/column; plus each table's start index, size and merged cells, and header/footer text with their "
+            "IDs. Non-text elements (images, page breaks, smart chips) appear as U+FFFC characters so startIndex "
+            "plus the offset in `text` is the document index. Also returns revisionId to pass as "
+            "required_revision_id on edits. Indexes differ between suggestion view modes, so read in the mode the "
+            "edits will target. The document ID is the Drive file ID; the Docs API has no list or search, so find "
+            "IDs with Drive tools."
         ),
         annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),
     )
@@ -255,9 +265,10 @@ def register_documents_tools(mcp: FastMCP) -> None:
     @mcp.tool(
         name="create_document",
         description=(
-            "Creates a blank Google Docs document with the given title and returns its documentId, title, "
-            "revisionId and tab IDs. Only the title is set; any other content is ignored, so add content "
-            "afterwards with the edit tools using the returned documentId."
+            "Creates a blank Google Docs document with the given title and returns only its documentId, title, "
+            "revisionId and tabs (tabId, title, index); the new body is one empty paragraph, so insert at "
+            "index 1 or use at_end. Only the title is set; add content afterwards with the edit tools using the "
+            "returned documentId."
         ),
         annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True),
     )
@@ -267,7 +278,15 @@ def register_documents_tools(mcp: FastMCP) -> None:
         tlog = ToolLogger(logger, "create_document")
         try:
             resp = service.get_service().documents().create(body={"title": title}).execute()
-            data = CreateDocumentData(**resp)
+            data = CreateDocumentData(
+                documentId=resp.get("documentId"),
+                title=resp.get("title"),
+                revisionId=resp.get("revisionId"),
+                tabs=[
+                    {k: (t.get("tabProperties") or {}).get(k) for k in ("tabId", "title", "index")}
+                    for t in resp.get("tabs") or []
+                ],
+            )
             tlog.success()
             return CreateDocumentResult(success=True, statusCode=200, data=data)
         except Exception as exc:

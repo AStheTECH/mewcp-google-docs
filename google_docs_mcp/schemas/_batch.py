@@ -42,5 +42,6 @@ class EditReplyData(BaseModel):
     replies: list[dict[str, Any]] = []
     suggestionResponses: list[SuggestionResponseData] | None = Field(
         default=None,
-        description="Populated when `write_mode` is SUGGEST; `createdSuggestionIds` feed accept_suggestion / reject_suggestion.",
+        description="Populated when `write_mode` is SUGGEST, null otherwise; `createdSuggestionIds` feed "
+        "accept_suggestion / reject_suggestion.",
     )

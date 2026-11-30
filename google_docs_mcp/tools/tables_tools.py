@@ -69,10 +69,12 @@ def register_tables_tools(mcp: FastMCP) -> None:
         name="insert_table",
         description=(
             "Inserts an empty table with the given rows and columns at a UTF-16 index, or at the end of the body, "
-            "a header or footer with at_end, and returns the batch update reply. A newline is inserted before the "
-            "table, so the new table starts at index + 1. The table must go inside an existing paragraph (not at "
-            "another table's start index) and cannot go inside a footnote or equation. NOTE: this changes the "
-            "document's content at that position. " + UPDATE_NOTE
+            "a header or footer with at_end, and returns the batch update reply. With `index`, a newline is "
+            "inserted before the table, so the new table starts at index + 1; with at_end, it starts at what was "
+            "the endIndex of the segment's last paragraph. Read `tables[].startIndex` from get_document_text "
+            "before using the table tools. The table must go inside an existing paragraph (not at another "
+            "table's start index) and cannot go inside a footnote or equation. NOTE: this changes the document's "
+            "content at that position. " + UPDATE_NOTE
         ),
         annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True),
     )
@@ -314,7 +316,9 @@ def register_tables_tools(mcp: FastMCP) -> None:
             "Updates the style (background color, content alignment, padding, border color, width and dash style) "
             "of a range of table cells, or of every cell when row_span and column_span are both omitted, and "
             "returns the batch update reply. Only the style params you set are changed; padding and border "
-            "settings apply to all four sides. A border shared with an adjacent cell is updated on that cell too. "
+            "settings apply to all four sides. A border is always replaced whole, so border_color and "
+            "border_width_pt must be set together (border_dash_style defaults to SOLID). A border shared with an "
+            "adjacent cell is updated on that cell too. "
             "NOTE: this overwrites the set style properties on those cells. " + UPDATE_NOTE
         ),
         annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True),
@@ -350,14 +354,17 @@ def register_tables_tools(mcp: FastMCP) -> None:
         border_color: str | None = Field(
             default=None,
             description=f"Border color, applied to all four borders; cannot be transparent. {HEX_COLOR_HINT} "
-            "Omit to leave unchanged.",
+            "Set together with border_width_pt; omit both to leave the borders unchanged.",
         ),
         border_width_pt: float | None = Field(
             default=None,
-            description="Border width in points, applied to all four borders; 0 hides the border. Omit to leave unchanged.",
+            description="Border width in points, applied to all four borders; 0 hides the border. Set together "
+            "with border_color; omit both to leave the borders unchanged.",
         ),
         border_dash_style: Literal["SOLID", "DOT", "DASH"] | None = Field(
-            default=None, description="Border dash style, applied to all four borders. Omit to leave unchanged.",
+            default=None,
+            description="Border dash style, applied to all four borders. Used only with border_color and "
+            "border_width_pt; defaults to SOLID when they are set.",
         ),
         write_mode: WriteMode = Field(default="EDIT", description=WRITE_MODE_DESC),
         required_revision_id: str | None = Field(default=None, description=REQUIRED_REVISION_DESC),
@@ -367,6 +374,15 @@ def register_tables_tools(mcp: FastMCP) -> None:
         if (row_span is None) != (column_span is None):
             return _err(UpdateTableCellStyleResult, tlog, "VALIDATION_ERROR",
                         "Set both `row_span` and `column_span`, or neither to style the whole table", 400)
+        if (border_color is None) != (border_width_pt is None) or (
+            border_dash_style is not None and border_color is None
+        ):
+            return _err(UpdateTableCellStyleResult, tlog, "VALIDATION_ERROR",
+                        "A border is replaced whole: set `border_color` and `border_width_pt` together "
+                        "(`border_dash_style` is optional and defaults to SOLID)", 400)
+        if border_width_pt is not None and border_width_pt < 0:
+            return _err(UpdateTableCellStyleResult, tlog, "VALIDATION_ERROR",
+                        "`border_width_pt` must be 0 or greater", 400)
         if msg := hex_color_error(background_color=background_color, border_color=border_color):
             return _err(UpdateTableCellStyleResult, tlog, "VALIDATION_ERROR", msg, 400)
 
@@ -379,15 +395,16 @@ def register_tables_tools(mcp: FastMCP) -> None:
             for side in ("paddingTop", "paddingBottom", "paddingLeft", "paddingRight"):
                 style[side] = dimension(padding_pt)
                 fields.append(side)
-        border = _compact({
-            "color": hex_color(border_color) if border_color else None,
-            "width": dimension(border_width_pt) if border_width_pt is not None else None,
-            "dashStyle": border_dash_style,
-        })
-        if border:
+        if border_color is not None:
+            # Google rejects sub-field masks (borderTop.color); each border must be sent whole.
+            border = {
+                "color": hex_color(border_color),
+                "width": dimension(border_width_pt),
+                "dashStyle": border_dash_style or "SOLID",
+            }
             for side in _BORDER_SIDES:
                 style[side] = border
-                fields.extend(f"{side}.{key}" for key in border)
+                fields.append(side)
         if not fields:
             return _err(UpdateTableCellStyleResult, tlog, "VALIDATION_ERROR",
                         "Set at least one style param", 400)

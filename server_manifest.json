@@ -136,12 +136,16 @@
                 "type": "string"
               },
               {
-                "name": "tabs[].tabProperties.tabId",
+                "name": "tabs[].tabId",
                 "type": "string"
               },
               {
-                "name": "tabs[].tabProperties.title",
+                "name": "tabs[].title",
                 "type": "string"
+              },
+              {
+                "name": "tabs[].index",
+                "type": "integer"
               }
             ],
             "schema": {
@@ -474,6 +478,26 @@
               },
               {
                 "name": "tabs[].tables[].columns",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].tables[].mergedCells[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "tabs[].tables[].mergedCells[].rowIndex",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].tables[].mergedCells[].columnIndex",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].tables[].mergedCells[].rowSpan",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].tables[].mergedCells[].columnSpan",
                 "type": "integer"
               },
               {
@@ -2005,21 +2029,24 @@
                 "type": "str",
                 "required": false,
                 "description": "MewCP: applied to all four borders. The color of the border. This color cannot be transparent. Hex color `#RRGGBB`; the tool converts it to `rgbColor` red/green/blue values from 0.0 to 1.0.",
-                "maps_to": "`tableCellStyle.borderTop/Bottom/Left/Right.color.color.rgbColor`"
+                "maps_to": "`tableCellStyle.borderTop/Bottom/Left/Right` = `{color, width, dashStyle}` (whole border; fields mask `borderTop,borderBottom,borderLeft,borderRight`)",
+                "required_rule": "`border_color` and `border_width_pt` together; a border is sent whole"
               },
               {
                 "name": "border_width_pt",
                 "type": "float",
                 "required": false,
                 "description": "The width of the border. A border around a table cell. Table cell borders cannot be transparent. To hide a table cell border, make its width 0.",
-                "maps_to": "`tableCellStyle.border*.width` = `{magnitude, unit: \"PT\"}`"
+                "maps_to": "`tableCellStyle.border*.width` = `{magnitude, unit: \"PT\"}` (part of the whole border)",
+                "required_rule": "`border_color` and `border_width_pt` together; a border is sent whole"
               },
               {
                 "name": "border_dash_style",
                 "type": "Literal[\"SOLID\", \"DOT\", \"DASH\"]",
                 "required": false,
                 "description": "The dash style of the border.",
-                "maps_to": "`tableCellStyle.border*.dashStyle`"
+                "maps_to": "`tableCellStyle.border*.dashStyle` (part of the whole border; SOLID when unset)",
+                "default": "SOLID"
               },
               {
                 "name": "write_mode",

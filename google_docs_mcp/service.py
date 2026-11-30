@@ -30,6 +30,10 @@ def batch_update(
     control = {k: v for k, v in (write_control or {}).items() if v is not None}
     if control:
         body["writeControl"] = control
-    return get_service().documents().batchUpdate(
+    resp = get_service().documents().batchUpdate(
         documentId=document_id, body=body,
     ).execute()
+    # Google returns [{}] per request when no suggestion changed; drop it so EDIT replies stay uniform.
+    if not any(resp.get("suggestionResponses") or []):
+        resp.pop("suggestionResponses", None)
+    return resp

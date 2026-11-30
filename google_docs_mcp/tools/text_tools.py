@@ -247,7 +247,8 @@ def register_text_tools(mcp: FastMCP) -> None:
         font_weight: int | None = Field(
             default=None,
             description="Font weight, a multiple of 100 from 100 to 900 (400 is normal). Needs font_family. "
-            "Bold text with weight below 400 renders at 400, and at 400-699 renders at 700. Omit to leave "
+            "Bold text with weight below 400 renders at 400, and at 400-699 renders at 700. Google stores "
+            "weight 700 as `bold: true` with weight 400, so get_document reads it back that way. Omit to leave "
             "unchanged.",
         ),
         foreground_color: str | None = Field(
