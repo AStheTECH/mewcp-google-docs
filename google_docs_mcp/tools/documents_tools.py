@@ -131,7 +131,7 @@ def register_documents_tools(mcp: FastMCP) -> None:
             "locate edit positions. The document ID is the Drive file ID; the Docs API has no list or search, so "
             "find IDs with Drive tools."
         ),
-        annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True),
+        annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),
     )
     def get_document(
         document_id: str = Field(description="The ID of the document to retrieve. Same as the Drive file ID."),
@@ -199,7 +199,7 @@ def register_documents_tools(mcp: FastMCP) -> None:
             "Indexes differ between suggestion view modes, so read in the mode the edits will target. The document "
             "ID is the Drive file ID; the Docs API has no list or search, so find IDs with Drive tools."
         ),
-        annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True),
+        annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),
     )
     def get_document_text(
         document_id: str = Field(description="The ID of the document to retrieve. Same as the Drive file ID."),
