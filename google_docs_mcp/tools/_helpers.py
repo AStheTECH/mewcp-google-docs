@@ -225,8 +225,9 @@ ROW_INDEX_DESC = "Zero-based row index; the second row is 1."
 COLUMN_INDEX_DESC = "Zero-based column index; the second column is 1."
 HEX_COLOR_HINT = "Hex color `#RRGGBB`, converted to RGB values from 0.0 to 1.0."
 
+HISTORY_NOTE = "The prior state is not in the response but stays recoverable from the document's version history."
 UPDATE_NOTE = (
-    "The prior state is not in the response but stays recoverable from the document's version history. "
+    HISTORY_NOTE + " "
     "Pass required_revision_id (from get_document or get_document_text) to make the edit fail instead of "
     "landing on changed content."
 )
