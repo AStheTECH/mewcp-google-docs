@@ -1,0 +1,2847 @@
+{
+  "manifest_version": 1,
+  "server": {
+    "name": "mewcp-google-docs",
+    "package": "google_docs_mcp",
+    "auth": "oauth",
+    "version": "v1.0.0",
+    "api_base": null
+  },
+  "tools": {
+    "groups": {
+      "documents": {
+        "file": "documents_tools.py",
+        "doc_source": "documents/",
+        "register_fn": "register_documents_tools",
+        "tools": {
+          "batch_update_document": {
+            "doc_file": "documents/batch_update_document.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Applies one or more update requests to the document, validating each first so that if any request is invalid the entire batch fails and nothing is applied, and returns the batch update response.",
+            "tier": "DELETE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "requests",
+                "type": "list[dict]",
+                "required": true,
+                "description": "A list of updates to apply to the document. Each item is one `Request` object with exactly one request-type key, e.g. `{\"insertText\": {...}}`. Schema per type: https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request",
+                "maps_to": "body `requests`"
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              },
+              {
+                "name": "target_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional target revision ID of the document the write request is applied to. If collaborator changes have occurred after the document was read using the API, the changes produced by this write request are applied against the collaborator changes. This results in a new revision of the document that incorporates both the collaborator changes and the changes in the request, with the Docs server resolving conflicting changes. When using target revision ID, the API client can be thought of as another collaborator of the document. The target revision ID can only be used to write to recent versions of a document. If the target revision is too far behind the latest revision, the request is not processed and returns a 400 bad request error. The request should be tried again after retrieving the latest version of the document. Usually a revision ID remains valid for use as a target revision for several minutes after it's read, but for frequently edited documents this window might be shorter.",
+                "maps_to": "`writeControl.targetRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<Response>"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.targetRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "suggestionResponses[]",
+                "type": "array<SuggestionResponse>"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              },
+              {
+                "name": "suggestionResponses[].acceptedSuggestionIds",
+                "type": "array<string>"
+              },
+              {
+                "name": "suggestionResponses[].rejectedSuggestionIds",
+                "type": "array<string>"
+              },
+              {
+                "name": "suggestionResponses[].deletedSuggestionIds",
+                "type": "array<string>"
+              },
+              {
+                "name": "suggestionResponses[].updatedSummarySuggestionIds",
+                "type": "array<string>"
+              },
+              {
+                "name": "commentUpdateState",
+                "type": "enum: `COMMENT_UPDATE_STATE_UNSPECIFIED`, `NO_UPDATES_REQUESTED`, `ALL_SAVED`, `ALL_FAILED_UNKNOWN_REASON`"
+              }
+            ],
+            "schema": {
+              "data": "BatchUpdateDocumentData",
+              "result": "BatchUpdateDocumentResult"
+            }
+          },
+          "create_document": {
+            "doc_file": "documents/create_document.md",
+            "endpoint": "POST /v1/documents",
+            "description": "Creates a blank document using the given title, ignoring any other fields or content in the request, and returns the created document.",
+            "tier": "CREATE",
+            "params": [
+              {
+                "name": "title",
+                "type": "str",
+                "required": true,
+                "description": "The title of the document.",
+                "maps_to": "body `title`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "revisionId",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].tabProperties.tabId",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].tabProperties.title",
+                "type": "string"
+              }
+            ],
+            "schema": {
+              "data": "CreateDocumentData",
+              "result": "CreateDocumentResult"
+            }
+          },
+          "get_document": {
+            "doc_file": "documents/get_document.md",
+            "endpoint": "GET /v1/documents/{documentId}",
+            "description": "Gets the latest version of the specified document and returns the full document.",
+            "tier": "GET",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to retrieve. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "include_tabs_content",
+                "type": "bool",
+                "required": false,
+                "description": "Whether to populate the `Document.tabs` field instead of the text content fields like `body` and `documentStyle` on `Document`. - When `true`: Document content populates in the `Document.tabs` field instead of the text content fields in `Document`. - When `false`: The content of the document's first tab populates the content fields in `Document` excluding `Document.tabs`. If a document has only one tab, then that tab is used to populate the document content. `Document.tabs` will be empty. If you use a field mask that references the `Document.tabs` field (or any subfield), the API implicitly treats the request as if you set `include_tabs_content` to `true`. MewCP defaults this to `true` so every tab is returned; the provider default is `false` (first tab only).",
+                "maps_to": "query `includeTabsContent`",
+                "default": true
+              },
+              {
+                "name": "suggestions_view_mode",
+                "type": "Literal[\"DEFAULT_FOR_CURRENT_ACCESS\", \"SUGGESTIONS_INLINE\", \"PREVIEW_SUGGESTIONS_ACCEPTED\", \"PREVIEW_WITHOUT_SUGGESTIONS\"]",
+                "required": false,
+                "description": "The suggestions view mode to apply to the document. This allows viewing the document with all suggestions inline, accepted or rejected. If one is not specified, DEFAULT_FOR_CURRENT_ACCESS is used.",
+                "maps_to": "query `suggestionsViewMode`",
+                "default": "DEFAULT_FOR_CURRENT_ACCESS"
+              },
+              {
+                "name": "comments_view_mode",
+                "type": "Literal[\"COMMENTS_VIEW_MODE_UNSPECIFIED\", \"COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS\", \"COMMENTS_VIEW_MODE_OMITTED\", \"COMMENTS_VIEW_MODE_INCLUDED\"]",
+                "required": false,
+                "description": "The comments view mode to apply to the document. This allows viewing the document with comments omitted or included. If one is not specified, COMMENTS_VIEW_MODE_OMITTED is used. If you set comments_view_mode to any value, you must also set include_tabs_content to `true` or use a field mask that references the Document.tabs field (or any subfield). If you set comments_view_mode to COMMENTS_VIEW_MODE_INCLUDED, you must also explicitly set suggestions_view_mode to SUGGESTIONS_INLINE. If you set comments_view_mode to COMMENTS_VIEW_MODE_INCLUDED or COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS, you may not set suggestions_view_mode to PREVIEW_WITHOUT_SUGGESTIONS or PREVIEW_SUGGESTIONS_ACCEPTED.",
+                "maps_to": "query `commentsViewMode`",
+                "default": "COMMENTS_VIEW_MODE_OMITTED"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "revisionId",
+                "type": "string"
+              },
+              {
+                "name": "suggestionsViewMode",
+                "type": "enum: `DEFAULT_FOR_CURRENT_ACCESS`, `SUGGESTIONS_INLINE`, `PREVIEW_SUGGESTIONS_ACCEPTED`, `PREVIEW_WITHOUT_SUGGESTIONS`"
+              },
+              {
+                "name": "commentsViewMode",
+                "type": "enum: `COMMENTS_VIEW_MODE_UNSPECIFIED`, `COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS`, `COMMENTS_VIEW_MODE_OMITTED`, `COMMENTS_VIEW_MODE_INCLUDED`"
+              },
+              {
+                "name": "tabs[]",
+                "type": "array<Tab>"
+              },
+              {
+                "name": "tabs[].tabProperties.tabId",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].tabProperties.title",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].tabProperties.index",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].tabProperties.parentTabId",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].tabProperties.nestingLevel",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].childTabs[]",
+                "type": "array<Tab>"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[]",
+                "type": "array<StructuralElement>"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[].startIndex",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[].endIndex",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[].paragraph.elements[].startIndex",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[].paragraph.elements[].endIndex",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[].paragraph.elements[].textRun.content",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[].paragraph.elements[].textRun.textStyle",
+                "type": "TextStyle"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[].paragraph.elements[].textRun.suggestedInsertionIds",
+                "type": "array<string>"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[].paragraph.elements[].textRun.suggestedDeletionIds",
+                "type": "array<string>"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[].paragraph.elements[].inlineObjectElement.inlineObjectId",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[].paragraph.paragraphStyle.namedStyleType",
+                "type": "enum: `NAMED_STYLE_TYPE_UNSPECIFIED`, `NORMAL_TEXT`, `TITLE`, `SUBTITLE`, `HEADING_1`, `HEADING_2`, `HEADING_3`, `HEADING_4`, `HEADING_5`, `HEADING_6`"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[].paragraph.bullet.listId",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[].paragraph.bullet.nestingLevel",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[].table.rows",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[].table.columns",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].documentTab.body.content[].table.tableRows[].tableCells[].content[]",
+                "type": "array<StructuralElement>"
+              },
+              {
+                "name": "tabs[].documentTab.headers{}",
+                "type": "map<string, Header>"
+              },
+              {
+                "name": "tabs[].documentTab.footers{}",
+                "type": "map<string, Footer>"
+              },
+              {
+                "name": "tabs[].documentTab.inlineObjects{}",
+                "type": "map<string, InlineObject>"
+              },
+              {
+                "name": "tabs[].documentTab.lists{}",
+                "type": "map<string, List>"
+              },
+              {
+                "name": "comments[]",
+                "type": "array<CommentThread>"
+              },
+              {
+                "name": "comments[].commentId",
+                "type": "string"
+              },
+              {
+                "name": "comments[].status",
+                "type": "enum: `STATUS_UNSPECIFIED`, `OPEN`, `RESOLVED`"
+              },
+              {
+                "name": "comments[].plainTextQuote",
+                "type": "string"
+              },
+              {
+                "name": "comments[].headPost.postId",
+                "type": "string"
+              },
+              {
+                "name": "comments[].headPost.content",
+                "type": "string"
+              },
+              {
+                "name": "comments[].replies[]",
+                "type": "array<Post>"
+              },
+              {
+                "name": "suggestions[]",
+                "type": "array<SuggestionThread>"
+              },
+              {
+                "name": "suggestions[].suggestionId",
+                "type": "string"
+              },
+              {
+                "name": "suggestions[].status",
+                "type": "enum: `STATUS_UNSPECIFIED`, `OPEN`, `ACCEPTED`, `REJECTED`"
+              },
+              {
+                "name": "suggestions[].summaryText",
+                "type": "string"
+              }
+            ],
+            "schema": {
+              "data": "GetDocumentData",
+              "result": "GetDocumentResult"
+            }
+          },
+          "get_document_text": {
+            "doc_file": "documents/get_document_text.md",
+            "endpoint": "GET /v1/documents/{documentId}",
+            "description": "Returns a compact text rendering of a document (each paragraph's text with its start and end index, per tab) for locating edit positions, instead of the full structural JSON.",
+            "tier": "GET",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to retrieve. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "MewCP: return only this tab (and its child tabs).",
+                "maps_to": "MewCP filter (not sent)"
+              },
+              {
+                "name": "suggestions_view_mode",
+                "type": "Literal[\"DEFAULT_FOR_CURRENT_ACCESS\", \"SUGGESTIONS_INLINE\", \"PREVIEW_SUGGESTIONS_ACCEPTED\", \"PREVIEW_WITHOUT_SUGGESTIONS\"]",
+                "required": false,
+                "description": "The suggestions view mode to apply to the document. This allows viewing the document with all suggestions inline, accepted or rejected. If one is not specified, DEFAULT_FOR_CURRENT_ACCESS is used. Indexes differ between modes, so read in the mode the edits will target.",
+                "maps_to": "query `suggestionsViewMode`",
+                "default": "DEFAULT_FOR_CURRENT_ACCESS"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "revisionId",
+                "type": "string"
+              },
+              {
+                "name": "tabs[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "tabs[].tabId",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].title",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].parentTabId",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].paragraphs[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "tabs[].paragraphs[].startIndex",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].paragraphs[].endIndex",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].paragraphs[].text",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].paragraphs[].style",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].paragraphs[].listId",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].paragraphs[].tableStartIndex",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].paragraphs[].rowIndex",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].paragraphs[].columnIndex",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].tables[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "tabs[].tables[].startIndex",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].tables[].rows",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].tables[].columns",
+                "type": "integer"
+              },
+              {
+                "name": "tabs[].headers[].headerId",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].headers[].text",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].footers[].footerId",
+                "type": "string"
+              },
+              {
+                "name": "tabs[].footers[].text",
+                "type": "string"
+              }
+            ],
+            "schema": {
+              "data": "GetDocumentTextData",
+              "result": "GetDocumentTextResult"
+            }
+          }
+        }
+      },
+      "text": {
+        "file": "text_tools.py",
+        "doc_source": "text/",
+        "register_fn": "register_text_tools",
+        "tools": {
+          "create_paragraph_bullets": {
+            "doc_file": "text/create_paragraph_bullets.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Creates bullets for all paragraphs that overlap the given range and returns the batch update reply.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "start_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based start index of this range, in UTF-16 code units. In all current uses, a start index must be provided. This field is an Int32Value in order to accommodate future use cases with open-ended ranges.",
+                "maps_to": "`range.startIndex`"
+              },
+              {
+                "name": "end_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based end index of this range, exclusive, in UTF-16 code units. In all current uses, an end index must be provided. This field is an Int32Value in order to accommodate future use cases with open-ended ranges.",
+                "maps_to": "`range.endIndex`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that contains this range. When omitted, the request applies to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`range.tabId`"
+              },
+              {
+                "name": "segment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the header, footer, or footnote that this range is contained in. An empty segment ID signifies the document's body.",
+                "maps_to": "`range.segmentId`"
+              },
+              {
+                "name": "bullet_preset",
+                "type": "Literal[\"BULLET_DISC_CIRCLE_SQUARE\", \"BULLET_DIAMONDX_ARROW3D_SQUARE\", \"BULLET_CHECKBOX\", \"BULLET_ARROW_DIAMOND_DISC\", \"BULLET_STAR_CIRCLE_SQUARE\", \"BULLET_ARROW3D_CIRCLE_SQUARE\", \"BULLET_LEFTTRIANGLE_DIAMOND_DISC\", \"BULLET_DIAMONDX_HOLLOWDIAMOND_SQUARE\", \"BULLET_DIAMOND_CIRCLE_SQUARE\", \"NUMBERED_DECIMAL_ALPHA_ROMAN\", \"NUMBERED_DECIMAL_ALPHA_ROMAN_PARENS\", \"NUMBERED_DECIMAL_NESTED\", \"NUMBERED_UPPERALPHA_ALPHA_ROMAN\", \"NUMBERED_UPPERROMAN_UPPERALPHA_DECIMAL\", \"NUMBERED_ZERODECIMAL_ALPHA_ROMAN\"]",
+                "required": true,
+                "description": "The kinds of bullet glyphs to be used.",
+                "maps_to": "`createParagraphBullets.bulletPreset`"
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "CreateParagraphBulletsData",
+              "result": "CreateParagraphBulletsResult"
+            }
+          },
+          "delete_content_range": {
+            "doc_file": "text/delete_content_range.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Deletes content in the specified range of a document and returns the batch update reply.",
+            "tier": "DELETE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "start_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based start index of this range, in UTF-16 code units. In all current uses, a start index must be provided. This field is an Int32Value in order to accommodate future use cases with open-ended ranges.",
+                "maps_to": "`range.startIndex`"
+              },
+              {
+                "name": "end_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based end index of this range, exclusive, in UTF-16 code units. In all current uses, an end index must be provided. This field is an Int32Value in order to accommodate future use cases with open-ended ranges.",
+                "maps_to": "`range.endIndex`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that contains this range. When omitted, the request applies to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`range.tabId`"
+              },
+              {
+                "name": "segment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the header, footer, or footnote that this range is contained in. An empty segment ID signifies the document's body.",
+                "maps_to": "`range.segmentId`"
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "DeleteContentRangeData",
+              "result": "DeleteContentRangeResult"
+            }
+          },
+          "delete_paragraph_bullets": {
+            "doc_file": "text/delete_paragraph_bullets.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Removes bullets from every paragraph overlapping the given range, keeping each paragraph's nesting as indent, and returns the batch update reply.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "start_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based start index of this range, in UTF-16 code units. In all current uses, a start index must be provided. This field is an Int32Value in order to accommodate future use cases with open-ended ranges.",
+                "maps_to": "`range.startIndex`"
+              },
+              {
+                "name": "end_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based end index of this range, exclusive, in UTF-16 code units. In all current uses, an end index must be provided. This field is an Int32Value in order to accommodate future use cases with open-ended ranges.",
+                "maps_to": "`range.endIndex`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that contains this range. When omitted, the request applies to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`range.tabId`"
+              },
+              {
+                "name": "segment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the header, footer, or footnote that this range is contained in. An empty segment ID signifies the document's body.",
+                "maps_to": "`range.segmentId`"
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "DeleteParagraphBulletsData",
+              "result": "DeleteParagraphBulletsResult"
+            }
+          },
+          "insert_page_break": {
+            "doc_file": "text/insert_page_break.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Inserts a page break followed by a newline at the specified location and returns the batch update reply.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "index",
+                "type": "int",
+                "required": false,
+                "description": "The zero-based index, in UTF-16 code units. The index is relative to the beginning of the segment specified by segment_id.",
+                "maps_to": "`location.index`",
+                "required_rule": "one of `index` / `at_end`"
+              },
+              {
+                "name": "at_end",
+                "type": "bool",
+                "required": false,
+                "description": "Inserts the page break at the end of the document body. Page breaks cannot be inserted inside a footnote, header or footer. Since page breaks can only be inserted inside the body, the segment ID field must be empty. Location at the end of a body, header, footer or footnote. The location is immediately before the last newline in the document segment.",
+                "maps_to": "`endOfSegmentLocation` (sent instead of `location`)",
+                "default": false,
+                "required_rule": "one of `index` / `at_end`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that the location is in. When omitted, the request is applied to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`location.tabId` / `endOfSegmentLocation.tabId`"
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "InsertPageBreakData",
+              "result": "InsertPageBreakResult"
+            }
+          },
+          "insert_text": {
+            "doc_file": "text/insert_text.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Inserts text at the specified location in a document and returns the batch update reply.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "text",
+                "type": "str",
+                "required": true,
+                "description": "The text to be inserted. Inserting a newline character will implicitly create a new Paragraph at that index. The paragraph style of the new paragraph will be copied from the paragraph at the current insertion index, including lists and bullets. Text styles for inserted text will be determined automatically, generally preserving the styling of neighboring text. In most cases, the text style for the inserted text will match the text immediately before the insertion index. Some control characters (U+0000-U+0008, U+000C-U+001F) and characters from the Unicode Basic Multilingual Plane Private Use Area (U+E000-U+F8FF) will be stripped out of the inserted text.",
+                "maps_to": "`insertText.text`"
+              },
+              {
+                "name": "index",
+                "type": "int",
+                "required": false,
+                "description": "The zero-based index, in UTF-16 code units. The index is relative to the beginning of the segment specified by segment_id.",
+                "maps_to": "`location.index`",
+                "required_rule": "one of `index` / `at_end`"
+              },
+              {
+                "name": "at_end",
+                "type": "bool",
+                "required": false,
+                "description": "Inserts the text at the end of a header, footer, footnote or the document body. Location at the end of a body, header, footer or footnote. The location is immediately before the last newline in the document segment.",
+                "maps_to": "`endOfSegmentLocation` (sent instead of `location`)",
+                "default": false,
+                "required_rule": "one of `index` / `at_end`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that the location is in. When omitted, the request is applied to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`location.tabId` / `endOfSegmentLocation.tabId`"
+              },
+              {
+                "name": "segment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the header, footer or footnote the location is in. An empty segment ID signifies the document's body.",
+                "maps_to": "`location.segmentId` / `endOfSegmentLocation.segmentId`"
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "InsertTextData",
+              "result": "InsertTextResult"
+            }
+          },
+          "replace_all_text": {
+            "doc_file": "text/replace_all_text.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Replaces all instances of text matching the given criteria with replacement text and returns the batch update reply.",
+            "tier": "UPDATE_MANY",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "find_text",
+                "type": "str",
+                "required": true,
+                "description": "The text to search for in the document.",
+                "maps_to": "`replaceAllText.containsText.text`"
+              },
+              {
+                "name": "replace_text",
+                "type": "str",
+                "required": true,
+                "description": "The text that will replace the matched text.",
+                "maps_to": "`replaceAllText.replaceText`"
+              },
+              {
+                "name": "match_case",
+                "type": "bool",
+                "required": false,
+                "description": "Indicates whether the search should respect case: - `True`: the search is case sensitive. - `False`: the search is case insensitive.",
+                "maps_to": "`replaceAllText.containsText.matchCase`",
+                "default": false
+              },
+              {
+                "name": "search_by_regex",
+                "type": "bool",
+                "required": false,
+                "description": "Optional. True if the find value should be treated as a regular expression. Any backslashes in the pattern should be escaped. - `True`: the search text is treated as a regular expressions. - `False`: the search text is treated as a substring for matching.",
+                "maps_to": "`replaceAllText.containsText.searchByRegex`",
+                "default": false
+              },
+              {
+                "name": "tab_ids",
+                "type": "list[str]",
+                "required": false,
+                "description": "Optional. The criteria used to specify in which tabs the replacement occurs. When omitted, the replacement applies to all tabs. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the replacement applies to the singular tab. In a document containing multiple tabs: - If provided, the replacement applies to the specified tabs. - If omitted, the replacement applies to all tabs. The list of tab IDs in which the request executes.",
+                "maps_to": "`replaceAllText.tabsCriteria.tabIds`"
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].replaceAllText.occurrencesChanged",
+                "type": "integer"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "ReplaceAllTextData",
+              "result": "ReplaceAllTextResult"
+            }
+          },
+          "update_paragraph_style": {
+            "doc_file": "text/update_paragraph_style.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Updates the styling of all paragraphs that overlap the given range and returns the batch update reply.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "start_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based start index of this range, in UTF-16 code units. In all current uses, a start index must be provided. This field is an Int32Value in order to accommodate future use cases with open-ended ranges.",
+                "maps_to": "`range.startIndex`"
+              },
+              {
+                "name": "end_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based end index of this range, exclusive, in UTF-16 code units. In all current uses, an end index must be provided. This field is an Int32Value in order to accommodate future use cases with open-ended ranges.",
+                "maps_to": "`range.endIndex`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that contains this range. When omitted, the request applies to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`range.tabId`"
+              },
+              {
+                "name": "segment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the header, footer, or footnote that this range is contained in. An empty segment ID signifies the document's body.",
+                "maps_to": "`range.segmentId`"
+              },
+              {
+                "name": "named_style_type",
+                "type": "Literal[\"NORMAL_TEXT\", \"TITLE\", \"SUBTITLE\", \"HEADING_1\", \"HEADING_2\", \"HEADING_3\", \"HEADING_4\", \"HEADING_5\", \"HEADING_6\"]",
+                "required": false,
+                "description": "The named style type of the paragraph. Since updating the named style type affects other properties within ParagraphStyle, the named style type is applied before the other properties are updated.",
+                "maps_to": "`paragraphStyle.namedStyleType`"
+              },
+              {
+                "name": "alignment",
+                "type": "Literal[\"START\", \"CENTER\", \"END\", \"JUSTIFIED\"]",
+                "required": false,
+                "description": "The text alignment for this paragraph.",
+                "maps_to": "`paragraphStyle.alignment`"
+              },
+              {
+                "name": "line_spacing",
+                "type": "float",
+                "required": false,
+                "description": "The amount of space between lines, as a percentage of normal, where normal is represented as 100.0. If unset, the value is inherited from the parent.",
+                "maps_to": "`paragraphStyle.lineSpacing`"
+              },
+              {
+                "name": "space_above_pt",
+                "type": "float",
+                "required": false,
+                "description": "The amount of extra space above the paragraph. If unset, the value is inherited from the parent.",
+                "maps_to": "`paragraphStyle.spaceAbove` = `{magnitude, unit: \"PT\"}`"
+              },
+              {
+                "name": "space_below_pt",
+                "type": "float",
+                "required": false,
+                "description": "The amount of extra space below the paragraph. If unset, the value is inherited from the parent.",
+                "maps_to": "`paragraphStyle.spaceBelow` = `{magnitude, unit: \"PT\"}`"
+              },
+              {
+                "name": "indent_start_pt",
+                "type": "float",
+                "required": false,
+                "description": "The amount of indentation for the paragraph on the side that corresponds to the start of the text, based on the current paragraph direction. If unset, the value is inherited from the parent.",
+                "maps_to": "`paragraphStyle.indentStart` = `{magnitude, unit: \"PT\"}`"
+              },
+              {
+                "name": "indent_end_pt",
+                "type": "float",
+                "required": false,
+                "description": "The amount of indentation for the paragraph on the side that corresponds to the end of the text, based on the current paragraph direction. If unset, the value is inherited from the parent.",
+                "maps_to": "`paragraphStyle.indentEnd` = `{magnitude, unit: \"PT\"}`"
+              },
+              {
+                "name": "indent_first_line_pt",
+                "type": "float",
+                "required": false,
+                "description": "The amount of indentation for the first line of the paragraph. If unset, the value is inherited from the parent.",
+                "maps_to": "`paragraphStyle.indentFirstLine` = `{magnitude, unit: \"PT\"}`"
+              },
+              {
+                "name": "direction",
+                "type": "Literal[\"LEFT_TO_RIGHT\", \"RIGHT_TO_LEFT\"]",
+                "required": false,
+                "description": "The text direction of this paragraph. If unset, the value defaults to LEFT_TO_RIGHT since paragraph direction is not inherited.",
+                "maps_to": "`paragraphStyle.direction`"
+              },
+              {
+                "name": "keep_with_next",
+                "type": "bool",
+                "required": false,
+                "description": "Whether at least a part of this paragraph should be laid out on the same page or column as the next paragraph if possible. If unset, the value is inherited from the parent.",
+                "maps_to": "`paragraphStyle.keepWithNext`"
+              },
+              {
+                "name": "keep_lines_together",
+                "type": "bool",
+                "required": false,
+                "description": "Whether all lines of the paragraph should be laid out on the same page or column if possible. If unset, the value is inherited from the parent.",
+                "maps_to": "`paragraphStyle.keepLinesTogether`"
+              },
+              {
+                "name": "page_break_before",
+                "type": "bool",
+                "required": false,
+                "description": "Whether the current paragraph should always start at the beginning of a page. If unset, the value is inherited from the parent. Attempting to update page_break_before for paragraphs in unsupported regions, including Table, Header, Footer and Footnote, can result in an invalid document state that returns a 400 bad request error.",
+                "maps_to": "`paragraphStyle.pageBreakBefore`"
+              },
+              {
+                "name": "shading_color",
+                "type": "str",
+                "required": false,
+                "description": "The shading of the paragraph. If unset, the value is inherited from the parent. MewCP: Hex color `#RRGGBB`; the tool converts it to `rgbColor` red/green/blue values from 0.0 to 1.0.",
+                "maps_to": "`paragraphStyle.shading.backgroundColor.color.rgbColor`"
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "UpdateParagraphStyleData",
+              "result": "UpdateParagraphStyleResult"
+            }
+          },
+          "update_text_style": {
+            "doc_file": "text/update_text_style.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Updates the text style of the specified range in a document and returns the batch update reply.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "start_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based start index of this range, in UTF-16 code units. In all current uses, a start index must be provided. This field is an Int32Value in order to accommodate future use cases with open-ended ranges.",
+                "maps_to": "`range.startIndex`"
+              },
+              {
+                "name": "end_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based end index of this range, exclusive, in UTF-16 code units. In all current uses, an end index must be provided. This field is an Int32Value in order to accommodate future use cases with open-ended ranges.",
+                "maps_to": "`range.endIndex`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that contains this range. When omitted, the request applies to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`range.tabId`"
+              },
+              {
+                "name": "segment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the header, footer, or footnote that this range is contained in. An empty segment ID signifies the document's body.",
+                "maps_to": "`range.segmentId`"
+              },
+              {
+                "name": "bold",
+                "type": "bool",
+                "required": false,
+                "description": "Whether or not the text is rendered as bold.",
+                "maps_to": "`textStyle.bold`"
+              },
+              {
+                "name": "italic",
+                "type": "bool",
+                "required": false,
+                "description": "Whether or not the text is italicized.",
+                "maps_to": "`textStyle.italic`"
+              },
+              {
+                "name": "underline",
+                "type": "bool",
+                "required": false,
+                "description": "Whether or not the text is underlined.",
+                "maps_to": "`textStyle.underline`"
+              },
+              {
+                "name": "strikethrough",
+                "type": "bool",
+                "required": false,
+                "description": "Whether or not the text is struck through.",
+                "maps_to": "`textStyle.strikethrough`"
+              },
+              {
+                "name": "small_caps",
+                "type": "bool",
+                "required": false,
+                "description": "Whether or not the text is in small capital letters.",
+                "maps_to": "`textStyle.smallCaps`"
+              },
+              {
+                "name": "font_size_pt",
+                "type": "float",
+                "required": false,
+                "description": "The size of the text's font.",
+                "maps_to": "`textStyle.fontSize` = `{magnitude, unit: \"PT\"}`"
+              },
+              {
+                "name": "font_family",
+                "type": "str",
+                "required": false,
+                "description": "The font family of the text. The font family can be any font from the Font menu in Docs or from [Google Fonts] (https://fonts.google.com/). If the font name is unrecognized, the text is rendered in `Arial`.",
+                "maps_to": "`textStyle.weightedFontFamily.fontFamily`"
+              },
+              {
+                "name": "font_weight",
+                "type": "int",
+                "required": false,
+                "description": "The weight of the font. This field can have any value that's a multiple of `100` between `100` and `900`, inclusive. This range corresponds to the numerical values described in the CSS 2.1 Specification, [section 15.6](https://www.w3.org/TR/CSS21/fonts.html#font-boldness), with non-numerical values disallowed. The default value is `400` (\"normal\"). The font weight makes up just one component of the rendered font weight. A combination of the `weight` and the text style's resolved `bold` value determine the rendered weight, after accounting for inheritance: * If the text is bold and the weight is less than `400`, the rendered weight is 400. * If the text is bold and the weight is greater than or equal to `400` but is less than `700`, the rendered weight is `700`. * If the weight is greater than or equal to `700`, the rendered weight is equal to the weight. * If the text is not bold, the rendered weight is equal to the weight. Needs `font_family`.",
+                "maps_to": "`textStyle.weightedFontFamily.weight`"
+              },
+              {
+                "name": "foreground_color",
+                "type": "str",
+                "required": false,
+                "description": "The foreground color of the text. If set, the color is either an RGB color or transparent, depending on the `color` field. MewCP: Hex color `#RRGGBB`; the tool converts it to `rgbColor` red/green/blue values from 0.0 to 1.0.",
+                "maps_to": "`textStyle.foregroundColor.color.rgbColor`"
+              },
+              {
+                "name": "background_color",
+                "type": "str",
+                "required": false,
+                "description": "The background color of the text. If set, the color is either an RGB color or transparent, depending on the `color` field. MewCP: Hex color `#RRGGBB`; the tool converts it to `rgbColor` red/green/blue values from 0.0 to 1.0.",
+                "maps_to": "`textStyle.backgroundColor.color.rgbColor`"
+              },
+              {
+                "name": "link_url",
+                "type": "str",
+                "required": false,
+                "description": "An external URL.",
+                "maps_to": "`textStyle.link.url`"
+              },
+              {
+                "name": "baseline_offset",
+                "type": "Literal[\"NONE\", \"SUPERSCRIPT\", \"SUBSCRIPT\"]",
+                "required": false,
+                "description": "The text's vertical offset from its normal position. Text with `SUPERSCRIPT` or `SUBSCRIPT` baseline offsets is automatically rendered in a smaller font size, computed based on the `font_size` field. Changes in this field don't affect the `font_size`.",
+                "maps_to": "`textStyle.baselineOffset`"
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "UpdateTextStyleData",
+              "result": "UpdateTextStyleResult"
+            }
+          }
+        }
+      },
+      "tables": {
+        "file": "tables_tools.py",
+        "doc_source": "tables/",
+        "register_fn": "register_tables_tools",
+        "tools": {
+          "delete_table_column": {
+            "doc_file": "tables/delete_table_column.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Deletes a column from a table and returns the batch update reply.",
+            "tier": "DELETE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "table_start_index",
+                "type": "int",
+                "required": true,
+                "description": "The location where the table starts in the document. (The table's start index, from `get_document_text` or `get_document`.)",
+                "maps_to": "`tableCellLocation.tableStartLocation.index`"
+              },
+              {
+                "name": "row_index",
+                "type": "int",
+                "required": false,
+                "description": "The zero-based row index. For example, the second row in the table has a row index of 1.",
+                "maps_to": "`tableCellLocation.rowIndex`",
+                "default": 0
+              },
+              {
+                "name": "column_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based column index. For example, the second column in the table has a column index of 1.",
+                "maps_to": "`tableCellLocation.columnIndex`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that the location is in. When omitted, the request is applied to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`tableCellLocation.tableStartLocation.tabId`"
+              },
+              {
+                "name": "segment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the header, footer or footnote the location is in. An empty segment ID signifies the document's body.",
+                "maps_to": "`tableCellLocation.tableStartLocation.segmentId`"
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "DeleteTableColumnData",
+              "result": "DeleteTableColumnResult"
+            }
+          },
+          "delete_table_row": {
+            "doc_file": "tables/delete_table_row.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Deletes a row from a table in a document and returns the batch update result.",
+            "tier": "DELETE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "table_start_index",
+                "type": "int",
+                "required": true,
+                "description": "The location where the table starts in the document. (The table's start index, from `get_document_text` or `get_document`.)",
+                "maps_to": "`tableCellLocation.tableStartLocation.index`"
+              },
+              {
+                "name": "row_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based row index. For example, the second row in the table has a row index of 1.",
+                "maps_to": "`tableCellLocation.rowIndex`"
+              },
+              {
+                "name": "column_index",
+                "type": "int",
+                "required": false,
+                "description": "The zero-based column index. For example, the second column in the table has a column index of 1.",
+                "maps_to": "`tableCellLocation.columnIndex`",
+                "default": 0
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that the location is in. When omitted, the request is applied to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`tableCellLocation.tableStartLocation.tabId`"
+              },
+              {
+                "name": "segment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the header, footer or footnote the location is in. An empty segment ID signifies the document's body.",
+                "maps_to": "`tableCellLocation.tableStartLocation.segmentId`"
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "DeleteTableRowData",
+              "result": "DeleteTableRowResult"
+            }
+          },
+          "insert_table": {
+            "doc_file": "tables/insert_table.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Inserts a table at the specified location in a document, with a newline inserted before the table, and returns the batch update result.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "rows",
+                "type": "int",
+                "required": true,
+                "description": "The number of rows in the table.",
+                "maps_to": "`insertTable.rows`"
+              },
+              {
+                "name": "columns",
+                "type": "int",
+                "required": true,
+                "description": "The number of columns in the table.",
+                "maps_to": "`insertTable.columns`"
+              },
+              {
+                "name": "index",
+                "type": "int",
+                "required": false,
+                "description": "The zero-based index, in UTF-16 code units. The index is relative to the beginning of the segment specified by segment_id.",
+                "maps_to": "`location.index`",
+                "required_rule": "one of `index` / `at_end`"
+              },
+              {
+                "name": "at_end",
+                "type": "bool",
+                "required": false,
+                "description": "Inserts the table at the end of the given header, footer or document body. A newline character will be inserted before the inserted table. Tables cannot be inserted inside a footnote. Location at the end of a body, header, footer or footnote. The location is immediately before the last newline in the document segment.",
+                "maps_to": "`endOfSegmentLocation` (sent instead of `location`)",
+                "default": false,
+                "required_rule": "one of `index` / `at_end`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that the location is in. When omitted, the request is applied to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`location.tabId` / `endOfSegmentLocation.tabId`"
+              },
+              {
+                "name": "segment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the header, footer or footnote the location is in. An empty segment ID signifies the document's body.",
+                "maps_to": "`location.segmentId` / `endOfSegmentLocation.segmentId`"
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "InsertTableData",
+              "result": "InsertTableResult"
+            }
+          },
+          "insert_table_column": {
+            "doc_file": "tables/insert_table_column.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Inserts an empty column into a table and returns the batch update reply.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "table_start_index",
+                "type": "int",
+                "required": true,
+                "description": "The location where the table starts in the document. (The table's start index, from `get_document_text` or `get_document`.)",
+                "maps_to": "`tableCellLocation.tableStartLocation.index`"
+              },
+              {
+                "name": "row_index",
+                "type": "int",
+                "required": false,
+                "description": "The zero-based row index. For example, the second row in the table has a row index of 1.",
+                "maps_to": "`tableCellLocation.rowIndex`",
+                "default": 0
+              },
+              {
+                "name": "column_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based column index. For example, the second column in the table has a column index of 1.",
+                "maps_to": "`tableCellLocation.columnIndex`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that the location is in. When omitted, the request is applied to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`tableCellLocation.tableStartLocation.tabId`"
+              },
+              {
+                "name": "segment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the header, footer or footnote the location is in. An empty segment ID signifies the document's body.",
+                "maps_to": "`tableCellLocation.tableStartLocation.segmentId`"
+              },
+              {
+                "name": "insert_right",
+                "type": "bool",
+                "required": false,
+                "description": "Whether to insert new column to the right of the reference cell location. - `True`: insert to the right. - `False`: insert to the left.",
+                "maps_to": "`insertTableColumn.insertRight`",
+                "default": false
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "InsertTableColumnData",
+              "result": "InsertTableColumnResult"
+            }
+          },
+          "insert_table_row": {
+            "doc_file": "tables/insert_table_row.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Inserts an empty row into a table in a document and returns the batch update result.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "table_start_index",
+                "type": "int",
+                "required": true,
+                "description": "The location where the table starts in the document. (The table's start index, from `get_document_text` or `get_document`.)",
+                "maps_to": "`tableCellLocation.tableStartLocation.index`"
+              },
+              {
+                "name": "row_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based row index. For example, the second row in the table has a row index of 1.",
+                "maps_to": "`tableCellLocation.rowIndex`"
+              },
+              {
+                "name": "column_index",
+                "type": "int",
+                "required": false,
+                "description": "The zero-based column index. For example, the second column in the table has a column index of 1.",
+                "maps_to": "`tableCellLocation.columnIndex`",
+                "default": 0
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that the location is in. When omitted, the request is applied to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`tableCellLocation.tableStartLocation.tabId`"
+              },
+              {
+                "name": "segment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the header, footer or footnote the location is in. An empty segment ID signifies the document's body.",
+                "maps_to": "`tableCellLocation.tableStartLocation.segmentId`"
+              },
+              {
+                "name": "insert_below",
+                "type": "bool",
+                "required": false,
+                "description": "Whether to insert new row below the reference cell location. - `True`: insert below the cell. - `False`: insert above the cell.",
+                "maps_to": "`insertTableRow.insertBelow`",
+                "default": false
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "InsertTableRowData",
+              "result": "InsertTableRowResult"
+            }
+          },
+          "merge_table_cells": {
+            "doc_file": "tables/merge_table_cells.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Merges a range of cells in a table into one cell and returns the batch update reply.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "table_start_index",
+                "type": "int",
+                "required": true,
+                "description": "The location where the table starts in the document. (The table's start index, from `get_document_text` or `get_document`.)",
+                "maps_to": "`tableRange.tableCellLocation.tableStartLocation.index`"
+              },
+              {
+                "name": "row_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based row index. For example, the second row in the table has a row index of 1.",
+                "maps_to": "`tableRange.tableCellLocation.rowIndex`"
+              },
+              {
+                "name": "column_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based column index. For example, the second column in the table has a column index of 1.",
+                "maps_to": "`tableRange.tableCellLocation.columnIndex`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that the location is in. When omitted, the request is applied to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`tableRange.tableCellLocation.tableStartLocation.tabId`"
+              },
+              {
+                "name": "segment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the header, footer or footnote the location is in. An empty segment ID signifies the document's body.",
+                "maps_to": "`tableRange.tableCellLocation.tableStartLocation.segmentId`"
+              },
+              {
+                "name": "row_span",
+                "type": "int",
+                "required": true,
+                "description": "The row span of the table range.",
+                "maps_to": "`tableRange.rowSpan`"
+              },
+              {
+                "name": "column_span",
+                "type": "int",
+                "required": true,
+                "description": "The column span of the table range.",
+                "maps_to": "`tableRange.columnSpan`"
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "MergeTableCellsData",
+              "result": "MergeTableCellsResult"
+            }
+          },
+          "update_table_cell_style": {
+            "doc_file": "tables/update_table_cell_style.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Updates the style (background, borders, padding, alignment) of a range of table cells and returns the batch update reply.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "table_start_index",
+                "type": "int",
+                "required": true,
+                "description": "The location where the table starts in the document. (The table's start index, from `get_document_text` or `get_document`.)",
+                "maps_to": "`tableRange.tableCellLocation.tableStartLocation.index`"
+              },
+              {
+                "name": "row_index",
+                "type": "int",
+                "required": false,
+                "description": "The zero-based row index. For example, the second row in the table has a row index of 1.",
+                "maps_to": "`tableRange.tableCellLocation.rowIndex`",
+                "default": 0
+              },
+              {
+                "name": "column_index",
+                "type": "int",
+                "required": false,
+                "description": "The zero-based column index. For example, the second column in the table has a column index of 1.",
+                "maps_to": "`tableRange.tableCellLocation.columnIndex`",
+                "default": 0
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that the location is in. When omitted, the request is applied to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`tableRange.tableCellLocation.tableStartLocation.tabId`"
+              },
+              {
+                "name": "segment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the header, footer or footnote the location is in. An empty segment ID signifies the document's body.",
+                "maps_to": "`tableRange.tableCellLocation.tableStartLocation.segmentId`"
+              },
+              {
+                "name": "row_span",
+                "type": "int",
+                "required": false,
+                "description": "The row span of the table range. MewCP: when `row_span` and `column_span` are both omitted, the tool sends `tableStartLocation` instead of `tableRange`, styling the whole table.",
+                "maps_to": "`tableRange.rowSpan`"
+              },
+              {
+                "name": "column_span",
+                "type": "int",
+                "required": false,
+                "description": "The column span of the table range.",
+                "maps_to": "`tableRange.columnSpan`"
+              },
+              {
+                "name": "background_color",
+                "type": "str",
+                "required": false,
+                "description": "The background color of the cell. MewCP: Hex color `#RRGGBB`; the tool converts it to `rgbColor` red/green/blue values from 0.0 to 1.0.",
+                "maps_to": "`tableCellStyle.backgroundColor.color.rgbColor`"
+              },
+              {
+                "name": "content_alignment",
+                "type": "Literal[\"TOP\", \"MIDDLE\", \"BOTTOM\"]",
+                "required": false,
+                "description": "The alignment of the content in the table cell. The default alignment matches the alignment for newly created table cells in the Docs editor.",
+                "maps_to": "`tableCellStyle.contentAlignment`"
+              },
+              {
+                "name": "padding_pt",
+                "type": "float",
+                "required": false,
+                "description": "MewCP: applied to all four sides. The top padding of the cell.",
+                "maps_to": "`tableCellStyle.paddingTop/Bottom/Left/Right` = `{magnitude, unit: \"PT\"}`"
+              },
+              {
+                "name": "border_color",
+                "type": "str",
+                "required": false,
+                "description": "MewCP: applied to all four borders. The color of the border. This color cannot be transparent. Hex color `#RRGGBB`; the tool converts it to `rgbColor` red/green/blue values from 0.0 to 1.0.",
+                "maps_to": "`tableCellStyle.borderTop/Bottom/Left/Right.color.color.rgbColor`"
+              },
+              {
+                "name": "border_width_pt",
+                "type": "float",
+                "required": false,
+                "description": "The width of the border. A border around a table cell. Table cell borders cannot be transparent. To hide a table cell border, make its width 0.",
+                "maps_to": "`tableCellStyle.border*.width` = `{magnitude, unit: \"PT\"}`"
+              },
+              {
+                "name": "border_dash_style",
+                "type": "Literal[\"SOLID\", \"DOT\", \"DASH\"]",
+                "required": false,
+                "description": "The dash style of the border.",
+                "maps_to": "`tableCellStyle.border*.dashStyle`"
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "UpdateTableCellStyleData",
+              "result": "UpdateTableCellStyleResult"
+            }
+          }
+        }
+      },
+      "images": {
+        "file": "images_tools.py",
+        "doc_source": "images/",
+        "register_fn": "register_images_tools",
+        "tools": {
+          "insert_inline_image": {
+            "doc_file": "images/insert_inline_image.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Inserts an image as an inline object at the given location in a Google Docs document and returns the batchUpdate reply for the request.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "uri",
+                "type": "str",
+                "required": true,
+                "description": "The image URI. The image is fetched once at insertion time and a copy is stored for display inside the document. Images must be less than 50MB in size, cannot exceed 25 megapixels, and must be in one of PNG, JPEG, or GIF format. The provided URI must be publicly accessible and at most 2 kB in length. The URI itself is saved with the image, and exposed via the ImageProperties.content_uri field.",
+                "maps_to": "`insertInlineImage.uri`"
+              },
+              {
+                "name": "width_pt",
+                "type": "float",
+                "required": false,
+                "description": "The size that the image should appear as in the document. This property is optional and the final size of the image in the document is determined by the following rules: * If neither width nor height is specified, then a default size of the image is calculated based on its resolution. * If one dimension is specified then the other dimension is calculated to preserve the aspect ratio of the image. * If both width and height are specified, the image is scaled to fit within the provided dimensions while maintaining its aspect ratio.",
+                "maps_to": "`objectSize.width` = `{magnitude, unit: \"PT\"}`"
+              },
+              {
+                "name": "height_pt",
+                "type": "float",
+                "required": false,
+                "description": "The height of the object.",
+                "maps_to": "`objectSize.height` = `{magnitude, unit: \"PT\"}`"
+              },
+              {
+                "name": "index",
+                "type": "int",
+                "required": false,
+                "description": "The zero-based index, in UTF-16 code units. The index is relative to the beginning of the segment specified by segment_id.",
+                "maps_to": "`location.index`",
+                "required_rule": "one of `index` / `at_end`"
+              },
+              {
+                "name": "at_end",
+                "type": "bool",
+                "required": false,
+                "description": "Inserts the text at the end of a header, footer or the document body. Inline images cannot be inserted inside a footnote. Location at the end of a body, header, footer or footnote. The location is immediately before the last newline in the document segment.",
+                "maps_to": "`endOfSegmentLocation` (sent instead of `location`)",
+                "default": false,
+                "required_rule": "one of `index` / `at_end`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that the location is in. When omitted, the request is applied to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`location.tabId` / `endOfSegmentLocation.tabId`"
+              },
+              {
+                "name": "segment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the header, footer or footnote the location is in. An empty segment ID signifies the document's body.",
+                "maps_to": "`location.segmentId` / `endOfSegmentLocation.segmentId`"
+              },
+              {
+                "name": "write_mode",
+                "type": "Literal[\"EDIT\", \"SUGGEST\"]",
+                "required": false,
+                "description": "How the request updates should be applied to the document. If unspecified, the request updates will be applied as normal edits. `EDIT`: Apply all updates as normal edits. `SUGGEST`: Apply all updates as suggestions.",
+                "maps_to": "`writeControl.writeMode`",
+                "default": "EDIT"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].insertInlineImage.objectId",
+                "type": "string"
+              },
+              {
+                "name": "suggestionResponses[].createdSuggestionIds",
+                "type": "array<string>"
+              }
+            ],
+            "schema": {
+              "data": "InsertInlineImageData",
+              "result": "InsertInlineImageResult"
+            }
+          }
+        }
+      },
+      "headers_footers": {
+        "file": "headers_footers_tools.py",
+        "doc_source": "headers_footers/",
+        "register_fn": "register_headers_footers_tools",
+        "tools": {
+          "create_footer": {
+            "doc_file": "headers_footers/create_footer.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Creates a footer and applies it to the section style at the given section break, or to the document style if none is specified, and returns the batchUpdate reply (fails with 400 if a footer of that type already exists).",
+            "tier": "CREATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "section_break_index",
+                "type": "int",
+                "required": false,
+                "description": "The location of the SectionBreak immediately preceding the section whose SectionStyle this footer should belong to. If this is unset or refers to the first section break in the document, the footer applies to the document style.",
+                "maps_to": "`sectionBreakLocation.index`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that the location is in. When omitted, the request is applied to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document. MewCP: sent only together with `section_break_index`.",
+                "maps_to": "`sectionBreakLocation.tabId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].createFooter.footerId",
+                "type": "string"
+              }
+            ],
+            "schema": {
+              "data": "CreateFooterData",
+              "result": "CreateFooterResult"
+            }
+          },
+          "create_header": {
+            "doc_file": "headers_footers/create_header.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Creates a header and applies it to the section style at the given section break, or to the document style if none is specified, and returns the batchUpdate reply (fails with 400 if a header of that type already exists).",
+            "tier": "CREATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "section_break_index",
+                "type": "int",
+                "required": false,
+                "description": "The location of the SectionBreak which begins the section this header should belong to. If `section_break_location' is unset or if it refers to the first section break in the document body, the header applies to the DocumentStyle",
+                "maps_to": "`sectionBreakLocation.index`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that the location is in. When omitted, the request is applied to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document. MewCP: sent only together with `section_break_index`.",
+                "maps_to": "`sectionBreakLocation.tabId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].createHeader.headerId",
+                "type": "string"
+              }
+            ],
+            "schema": {
+              "data": "CreateHeaderData",
+              "result": "CreateHeaderResult"
+            }
+          }
+        }
+      },
+      "tabs": {
+        "file": "tabs_tools.py",
+        "doc_source": "tabs/",
+        "register_fn": "register_tabs_tools",
+        "tools": {
+          "add_document_tab": {
+            "doc_file": "tabs/add_document_tab.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Adds a tab to a document at a given index, incrementing the indexes of all subsequent tabs, and returns the batch update reply.",
+            "tier": "CREATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "title",
+                "type": "str",
+                "required": false,
+                "description": "The user-visible name of the tab.",
+                "maps_to": "`addDocumentTab.tabProperties.title`"
+              },
+              {
+                "name": "index",
+                "type": "int",
+                "required": false,
+                "description": "The zero-based index of the tab within the parent.",
+                "maps_to": "`addDocumentTab.tabProperties.index`"
+              },
+              {
+                "name": "parent_tab_id",
+                "type": "str",
+                "required": false,
+                "description": "Optional. The ID of the parent tab. Empty when the current tab is a root-level tab, which means it doesn't have any parents.",
+                "maps_to": "`addDocumentTab.tabProperties.parentTabId`"
+              },
+              {
+                "name": "icon_emoji",
+                "type": "str",
+                "required": false,
+                "description": "Optional. The emoji icon displayed with the tab. A valid emoji icon is represented by a non-empty Unicode string. Any set of characters that don't represent a single emoji is invalid. If an emoji is invalid, a 400 bad request error is returned. If this value is unset or empty, the tab will display the default tab icon.",
+                "maps_to": "`addDocumentTab.tabProperties.iconEmoji`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].addDocumentTab.tabProperties.tabId",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].addDocumentTab.tabProperties.title",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].addDocumentTab.tabProperties.index",
+                "type": "integer"
+              },
+              {
+                "name": "replies[0].addDocumentTab.tabProperties.parentTabId",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].addDocumentTab.tabProperties.nestingLevel",
+                "type": "integer"
+              }
+            ],
+            "schema": {
+              "data": "AddDocumentTabData",
+              "result": "AddDocumentTabResult"
+            }
+          },
+          "delete_tab": {
+            "doc_file": "tabs/delete_tab.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Deletes a tab from a document, along with any child tabs it has, and returns the batch update reply.",
+            "tier": "DELETE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the tab to delete.",
+                "maps_to": "`deleteTab.tabId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              }
+            ],
+            "schema": {
+              "data": "DeleteTabData",
+              "result": "DeleteTabResult"
+            }
+          },
+          "update_document_tab_properties": {
+            "doc_file": "tabs/update_document_tab_properties.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Updates a document tab's properties such as its title, position, parent tab or icon, and returns the batch update reply.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": true,
+                "description": "The immutable ID of the tab.",
+                "maps_to": "`updateDocumentTabProperties.tabProperties.tabId`"
+              },
+              {
+                "name": "title",
+                "type": "str",
+                "required": false,
+                "description": "The user-visible name of the tab.",
+                "maps_to": "`tabProperties.title`"
+              },
+              {
+                "name": "index",
+                "type": "int",
+                "required": false,
+                "description": "The zero-based index of the tab within the parent.",
+                "maps_to": "`tabProperties.index`"
+              },
+              {
+                "name": "parent_tab_id",
+                "type": "str",
+                "required": false,
+                "description": "Optional. The ID of the parent tab. Empty when the current tab is a root-level tab, which means it doesn't have any parents.",
+                "maps_to": "`tabProperties.parentTabId`"
+              },
+              {
+                "name": "icon_emoji",
+                "type": "str",
+                "required": false,
+                "description": "Optional. The emoji icon displayed with the tab. A valid emoji icon is represented by a non-empty Unicode string. Any set of characters that don't represent a single emoji is invalid. If an emoji is invalid, a 400 bad request error is returned. If this value is unset or empty, the tab will display the default tab icon.",
+                "maps_to": "`tabProperties.iconEmoji`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              }
+            ],
+            "schema": {
+              "data": "UpdateDocumentTabPropertiesData",
+              "result": "UpdateDocumentTabPropertiesResult"
+            }
+          }
+        }
+      },
+      "comments": {
+        "file": "comments_tools.py",
+        "doc_source": "comments/",
+        "register_fn": "register_comments_tools",
+        "tools": {
+          "add_comment_reply": {
+            "doc_file": "comments/add_comment_reply.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Adds a reply post to an existing comment thread or suggestion thread in a Google Docs document and returns the batch update reply.",
+            "tier": "CREATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "comment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the CommentThread to add the reply to.",
+                "maps_to": "`addCommentReply.commentId`",
+                "required_rule": "one of `comment_id` / `suggestion_id`"
+              },
+              {
+                "name": "suggestion_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the SuggestionThread to add the reply to.",
+                "maps_to": "`addCommentReply.suggestionId`",
+                "required_rule": "one of `comment_id` / `suggestion_id`"
+              },
+              {
+                "name": "content",
+                "type": "str",
+                "required": false,
+                "description": "The content of the post. Required to be non-empty if commentAction is not `RESOLVE` or `REOPEN`. This text content will be handled similarly to comments created in the Docs editor. It will have similar behaviors for formatting, notifications, etc. May not exceed 2048 UTF-8 code units.",
+                "maps_to": "`addCommentReply.post.content`",
+                "required_rule": "unless `comment_action` is `RESOLVE` / `REOPEN`"
+              },
+              {
+                "name": "comment_action",
+                "type": "Literal[\"RESOLVE\", \"REOPEN\"]",
+                "required": false,
+                "description": "Optional. The action type for comment posts. Comment threads only.",
+                "maps_to": "`addCommentReply.post.commentAction`"
+              },
+              {
+                "name": "assignee_email",
+                "type": "str",
+                "required": false,
+                "description": "Optional. The email of the user who is being newly assigned to the thread as part of this post. Returns a 400 bad request error if: - The parent thread is a CommentThread whose headPost does not have an assignee. - The parent thread is a SuggestionThread. - commentAction is specified as `RESOLVE` or `REOPEN`. - `assigneeEmail` exceeds 2048 UTF-8 code units.",
+                "maps_to": "`addCommentReply.post.assigneeEmail`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].addCommentReply.post.postId",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].addCommentReply.post.content",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].addCommentReply.post.commentAction",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].addCommentReply.post.author",
+                "type": "object"
+              },
+              {
+                "name": "replies[0].addCommentReply.post.createTime",
+                "type": "string"
+              },
+              {
+                "name": "commentUpdateState",
+                "type": "enum: `COMMENT_UPDATE_STATE_UNSPECIFIED`, `NO_UPDATES_REQUESTED`, `ALL_SAVED`, `ALL_FAILED_UNKNOWN_REASON`"
+              }
+            ],
+            "schema": {
+              "data": "AddCommentReplyData",
+              "result": "AddCommentReplyResult"
+            }
+          },
+          "delete_comment": {
+            "doc_file": "comments/delete_comment.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Deletes a comment thread from the document and returns the batch update reply.",
+            "tier": "DELETE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "comment_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the CommentThread that is being deleted.",
+                "maps_to": "`deleteComment.commentId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "commentUpdateState",
+                "type": "enum: `COMMENT_UPDATE_STATE_UNSPECIFIED`, `NO_UPDATES_REQUESTED`, `ALL_SAVED`, `ALL_FAILED_UNKNOWN_REASON`"
+              }
+            ],
+            "schema": {
+              "data": "DeleteCommentData",
+              "result": "DeleteCommentResult"
+            }
+          },
+          "insert_comment": {
+            "doc_file": "comments/insert_comment.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Inserts a comment thread into a Google Docs document and returns the batch update reply.",
+            "tier": "CREATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "content",
+                "type": "str",
+                "required": true,
+                "description": "The text of the comment, as plain text. This text content will be handled similarly to comments created in the Docs editor. It will have similar behaviors for formatting, notifications, etc. This field cannot be empty, and must not exceed 2048 UTF-8 code units.",
+                "maps_to": "`insertComment.content`"
+              },
+              {
+                "name": "start_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based start index of this range, in UTF-16 code units. In all current uses, a start index must be provided. This field is an Int32Value in order to accommodate future use cases with open-ended ranges.",
+                "maps_to": "`range.startIndex`"
+              },
+              {
+                "name": "end_index",
+                "type": "int",
+                "required": true,
+                "description": "The zero-based end index of this range, exclusive, in UTF-16 code units. In all current uses, an end index must be provided. This field is an Int32Value in order to accommodate future use cases with open-ended ranges.",
+                "maps_to": "`range.endIndex`"
+              },
+              {
+                "name": "tab_id",
+                "type": "str",
+                "required": false,
+                "description": "The tab that contains this range. When omitted, the request applies to the first tab. In a document containing a single tab: - If provided, must match the singular tab's ID. - If omitted, the request applies to the singular tab. In a document containing multiple tabs: - If provided, the request applies to the specified tab. - If omitted, the request applies to the first tab in the document.",
+                "maps_to": "`range.tabId`"
+              },
+              {
+                "name": "segment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the header, footer, or footnote that this range is contained in. An empty segment ID signifies the document's body.",
+                "maps_to": "`range.segmentId`"
+              },
+              {
+                "name": "assignee_email",
+                "type": "str",
+                "required": false,
+                "description": "Optional. The email address of the assignee of the comment. Leave empty for a non-assigned comment. May not exceed 2048 UTF-8 code units.",
+                "maps_to": "`insertComment.assigneeEmailAddress`"
+              },
+              {
+                "name": "required_revision_id",
+                "type": "str",
+                "required": false,
+                "description": "The optional revision ID of the document the write request is applied to. If this is not the latest revision of the document, the request is not processed and returns a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the document after the request was applied.",
+                "maps_to": "`writeControl.requiredRevisionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "writeControl.requiredRevisionId",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].insertComment.commentThread.commentId",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].insertComment.commentThread.anchorId",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].insertComment.commentThread.headPost.postId",
+                "type": "string"
+              },
+              {
+                "name": "replies[0].insertComment.commentThread.status",
+                "type": "enum: `OPEN`, `RESOLVED`"
+              },
+              {
+                "name": "replies[0].insertComment.commentThread.plainTextQuote",
+                "type": "string"
+              },
+              {
+                "name": "commentUpdateState",
+                "type": "enum: `COMMENT_UPDATE_STATE_UNSPECIFIED`, `NO_UPDATES_REQUESTED`, `ALL_SAVED`, `ALL_FAILED_UNKNOWN_REASON`"
+              }
+            ],
+            "schema": {
+              "data": "InsertCommentData",
+              "result": "InsertCommentResult"
+            }
+          },
+          "update_comment_post": {
+            "doc_file": "comments/update_comment_post.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Updates the content of a post in a comment thread or suggestion thread and returns the batch update reply.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "comment_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the CommentThread which the post belongs to.",
+                "maps_to": "`updateCommentPost.commentId`",
+                "required_rule": "one of `comment_id` / `suggestion_id`"
+              },
+              {
+                "name": "suggestion_id",
+                "type": "str",
+                "required": false,
+                "description": "The ID of the SuggestionThread which the post belongs to.",
+                "maps_to": "`updateCommentPost.suggestionId`",
+                "required_rule": "one of `comment_id` / `suggestion_id`"
+              },
+              {
+                "name": "post_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the post being updated.",
+                "maps_to": "`updateCommentPost.postId`"
+              },
+              {
+                "name": "content",
+                "type": "str",
+                "required": true,
+                "description": "The new text of the comment, as plain text. This text content will be handled similarly to comments created in the Docs editor. It will have similar behaviors for formatting, notifications, etc. This field cannot be empty, and must not exceed 2048 UTF-8 code units.",
+                "maps_to": "`updateCommentPost.content`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "commentUpdateState",
+                "type": "enum: `COMMENT_UPDATE_STATE_UNSPECIFIED`, `NO_UPDATES_REQUESTED`, `ALL_SAVED`, `ALL_FAILED_UNKNOWN_REASON`"
+              }
+            ],
+            "schema": {
+              "data": "UpdateCommentPostData",
+              "result": "UpdateCommentPostResult"
+            }
+          }
+        }
+      },
+      "suggestions": {
+        "file": "suggestions_tools.py",
+        "doc_source": "suggestions/",
+        "register_fn": "register_suggestions_tools",
+        "tools": {
+          "accept_suggestion": {
+            "doc_file": "suggestions/accept_suggestion.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Accepts a suggestion, applying the suggested change to the document, and returns the batch update reply.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "suggestion_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the suggestion.",
+                "maps_to": "`acceptSuggestion.suggestionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].acceptedSuggestionIds",
+                "type": "array<string>"
+              },
+              {
+                "name": "commentUpdateState",
+                "type": "enum: `COMMENT_UPDATE_STATE_UNSPECIFIED`, `NO_UPDATES_REQUESTED`, `ALL_SAVED`, `ALL_FAILED_UNKNOWN_REASON`"
+              }
+            ],
+            "schema": {
+              "data": "AcceptSuggestionData",
+              "result": "AcceptSuggestionResult"
+            }
+          },
+          "reject_suggestion": {
+            "doc_file": "suggestions/reject_suggestion.md",
+            "endpoint": "POST /v1/documents/{documentId}:batchUpdate",
+            "description": "Rejects a suggestion, discarding the suggested change, and returns the batch update reply.",
+            "tier": "UPDATE",
+            "params": [
+              {
+                "name": "document_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the document to update. Same as the Drive file ID.",
+                "maps_to": "path `documentId`"
+              },
+              {
+                "name": "suggestion_id",
+                "type": "str",
+                "required": true,
+                "description": "The ID of the suggestion.",
+                "maps_to": "`rejectSuggestion.suggestionId`"
+              }
+            ],
+            "response_fields": [
+              {
+                "name": "documentId",
+                "type": "string"
+              },
+              {
+                "name": "replies[]",
+                "type": "array<object>"
+              },
+              {
+                "name": "suggestionResponses[].rejectedSuggestionIds",
+                "type": "array<string>"
+              },
+              {
+                "name": "commentUpdateState",
+                "type": "enum: `COMMENT_UPDATE_STATE_UNSPECIFIED`, `NO_UPDATES_REQUESTED`, `ALL_SAVED`, `ALL_FAILED_UNKNOWN_REASON`"
+              }
+            ],
+            "schema": {
+              "data": "RejectSuggestionData",
+              "result": "RejectSuggestionResult"
+            }
+          }
+        }
+      }
+    }
+  },
+  "resources": {},
+  "prompts": {}
+}
